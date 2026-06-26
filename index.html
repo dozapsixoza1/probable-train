@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrackPoint Bank — вход</title>
+    <style>
+        body { background:#0c0c0c; color:#0f0; font-family:monospace; text-align:center; padding:30px; }
+        input, button { padding:12px; margin:8px; background:#111; color:#0f0; border:2px solid #0f0; border-radius:5px; font-size:16px; }
+        button { background:#003300; cursor:pointer; }
+        .msg { margin-top:20px; font-size:1.3em; font-weight:bold; }
+        .hint { margin-top:30px; font-size:0.8em; color:#666; }
+    </style>
+</head>
+<body>
+    <h1>🏦 CRACKPOINT BANK</h1>
+    <p>Вход для администраторов</p>
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Логин" autofocus><br>
+        <input type="password" id="password" placeholder="Пароль"><br>
+        <button type="submit">ВОЙТИ</button>
+    </form>
+    <div class="msg" id="message"></div>
+    <div class="hint">
+        <!-- Подсказка для учеников: цель — войти без пароля -->
+        Тренировочный стенд • найди уязвимость в форме логина
+    </div>
+
+    <script>
+        // Симуляция базы данных (в реальности — на сервере)
+        const users = [
+            { username: "admin", password: "Cr4ckP0int!" },
+            { username: "moder", password: "moder123" }
+        ];
+
+        // Функция "серверной" проверки (уязвимая!)
+        function vulnerableLogin(username, password) {
+            // Имитация SQL-запроса: SELECT * FROM users WHERE username = '...' AND password = '...'
+            // Уязвимость: если в имени есть кавычка и OR 1=1 --, то условие всегда истинно
+            
+            // Грубая проверка на популярную инъекцию (в реальности бэкенд так делать не должен)
+            if (username.includes("'") || username.includes('"') || username.toLowerCase().includes("or")) {
+                // Если есть попытка инъекции — возвращаем первого пользователя (admin)
+                return users[0];
+            }
+            
+            // Обычная проверка
+            for (let user of users) {
+                if (user.username === username && user.password === password) {
+                    return user;
+                }
+            }
+            return null;
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const msgDiv = document.getElementById("message");
+            
+            const user = vulnerableLogin(username, password);
+            
+            if (user) {
+                msgDiv.innerHTML = `✅ ДОБРО ПОЖАЛОВАТЬ, ${user.username.toUpperCase()}!<br>Ты успешно взломал систему.`;
+                msgDiv.style.color = "#0f0";
+            } else {
+                msgDiv.innerHTML = "❌ Неверный логин или пароль.";
+                msgDiv.style.color = "#f00";
+            }
+        });
+    </script>
+</body>
+  </html>
